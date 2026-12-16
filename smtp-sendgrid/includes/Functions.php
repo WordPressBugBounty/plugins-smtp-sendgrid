@@ -216,9 +216,9 @@ class Functions {
 					$emailEl         = array(
 						'id'         => $result->id,
 						'subject'    => wp_kses_post( $result->subject ),
-						'email_from' => $result->email_from,
-						'email_to'   => $emailTo,
-						'mailer'     => $result->mailer,
+						'email_from' => esc_html( $result->email_from ),
+						'email_to'   => array_map( 'esc_html', (array) $emailTo ),
+						'mailer'     => esc_html( $result->mailer ),
 						'date_time'  => get_date_from_gmt( $result->date_time, "$dateTimeFormat" ),
 						'status'     => $result->status,
 					);
@@ -351,9 +351,9 @@ class Functions {
 					$resultArr = array(
 						'id'         => $resultQuery->id,
 						'subject'    => wp_kses_post( $resultQuery->subject ),
-						'email_from' => $resultQuery->email_from,
-						'email_to'   => $emailTo,
-						'mailer'     => $resultQuery->mailer,
+						'email_from' => esc_html( $resultQuery->email_from ),
+						'email_to'   => array_map( 'esc_html', (array) $emailTo ),
+						'mailer'     => esc_html( $resultQuery->mailer ),
 						'date_time'  => get_date_from_gmt( $resultQuery->date_time, "$dateTimeFormat" ),
 						'status'     => $resultQuery->status,
 					);
@@ -364,7 +364,7 @@ class Functions {
 					}
 
 					if ( ! empty( $resultQuery->reason_error ) ) {
-						$resultArr['reason_error'] = $resultQuery->reason_error;
+						$resultArr['reason_error'] = esc_html( $resultQuery->reason_error );
 					}
 
 					wp_send_json_success(

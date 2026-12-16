@@ -257,16 +257,11 @@ class Utils {
     }
 	
 	public static function wpKses( $html ) {
-        // First, decode HTML entities to ensure we catch encoded XSS attempts
-        $html = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        
-        // Remove any script tags and their content
-        $html = preg_replace('/<script\b[^>]*>(.*?)<\/script>/is', '', $html);
-        
-        // Remove any on* attributes that could execute JavaScript
-        $html = preg_replace('/\son\w+="[^"]*"/i', '', $html);
-        $html = preg_replace('/\son\w+=\'[^\']*\'/i', '', $html);
-        
+        // Do not decode HTML entities here: decoding turns encoded text
+        // (e.g. "&lt;img onerror=...&gt;" from a comment) into live markup.
+        // wp_kses() strips script tags and on* attributes via the allow-list.
+        $html = preg_replace('/<script\b[^>]*>(.*?)<\/script>/is', '', (string) $html);
+
         $allowed_html = self::wpKsesAllowedHtml();
         $html = wp_kses($html, $allowed_html);
        

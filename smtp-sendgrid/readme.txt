@@ -3,11 +3,12 @@ Contributors: YayCommerce
 Tags: sendgrid smtp, wp mail smtp, wp mail, sendgrid, transactional email
 Requires at least: 4.0
 Requires PHP: 5.3
-Tested up to: 7.0
-Stable tag: 1.5.1
+Tested up to: 7.2
+Stable tag: 1.5.2
 License: GPL-2.0+
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
+Send WordPress emails through SendGrid with YaySMTP. Simple setup, better deliverability and a built-in email log.
 
 == Description ==
 **Send emails from WordPress through SendGrid using SMTP by YayCommerce**
@@ -60,6 +61,10 @@ You can customize WooCommerce email templates by using [YayMail](https://wordpre
 3. Email Log Options
 
 == Changelog ==
+
+= 1.5.2 – Dec 15, 2026 =
+- Fixed: Email log skips any email with an emoji in it (table created as utf8)
+- Fixed: Stored XSS in Email Logs detail via encoded email content (comment)
 
 = 1.5.1 – Jul 12, 2025 =
 - Fixed: SQL Injection for Email logs query

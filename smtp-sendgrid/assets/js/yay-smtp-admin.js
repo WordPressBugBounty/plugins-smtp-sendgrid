@@ -1710,16 +1710,37 @@ function loadFirstYaySMTPSendgridLogsList() {
   YaySmtpSendgridEmailLogsList(param);
 }
 
-function yaysmtp_sendgrid_wrap_url(string) { 
-	let url = /(http|https):\/\/[\w-]+(\.[\w-]+)+([\w.,@?^=%&amp;:\/~+#-]*[\w@?^=%&amp;\/~+#-])?/gi;
-  let stringReplace = jQuery('<div>').html(string).contents().each(function () {
-    if (this.nodeType === 3) { // if node is a textNode
-        jQuery(this).replaceWith(function () {
-            return this.nodeValue.replace(url, function (m) {
-                return '<a href="' + m + '">' + m + '</a>';
-            })
-        })
+function yaysmtp_sendgrid_wrap_url(string) {
+  let url = /(http|https):\/\/[\w-]+(\.[\w-]+)+([\w.,@?^=%&amp;:\/~+#-]*[\w@?^=%&amp;\/~+#-])?/gi;
+  // Sanitize first, and parse in an inert document so nothing loads or runs.
+  // Text nodes are linkified with DOM nodes, never re-parsed as HTML: their
+  // decoded text (e.g. "<img onerror=...>" from "&lt;img ...&gt;") must stay text.
+  let clean = typeof DOMPurify !== "undefined" ? DOMPurify.sanitize(String(string)) : "";
+  let doc = document.implementation.createHTMLDocument("");
+  let wrap = doc.createElement("div");
+  wrap.innerHTML = clean;
+  Array.prototype.slice.call(wrap.childNodes).forEach(function (node) {
+    if (node.nodeType !== 3) {
+      return;
     }
-  }).end().html();
-  return stringReplace
+    let text = node.nodeValue;
+    let frag = doc.createDocumentFragment();
+    let last = 0;
+    let m;
+    url.lastIndex = 0;
+    while ((m = url.exec(text)) !== null) {
+      frag.appendChild(doc.createTextNode(text.slice(last, m.index)));
+      let a = doc.createElement("a");
+      a.setAttribute("href", m[0]);
+      a.textContent = m[0];
+      frag.appendChild(a);
+      last = m.index + m[0].length;
+    }
+    if (last === 0) {
+      return;
+    }
+    frag.appendChild(doc.createTextNode(text.slice(last)));
+    node.parentNode.replaceChild(frag, node);
+  });
+  return wrap.innerHTML;
 } 

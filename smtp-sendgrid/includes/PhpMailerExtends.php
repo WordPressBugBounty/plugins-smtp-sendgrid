@@ -5,6 +5,7 @@ use YaySMTPSendgrid\Helper\Utils;
 
 defined( 'ABSPATH' ) || exit;
 
+#[\AllowDynamicProperties]
 class PhpMailerExtends extends \PHPMailer\PHPMailer\PHPMailer {
 	public function send() {
 		$currentMailer = Utils::getCurrentMailer();
